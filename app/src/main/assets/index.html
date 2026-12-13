@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#060B16" />
+  <title>TERGUMFLIX — Lightweight Ethiopian Entertainment</title>
+  <style>
+    :root {
+      --bg-black: #03060c;
+      --bg-navy: #070e1c;
+      --bg-card: #0d172a;
+      --bg-elevated: #132038;
+      --border: rgba(255, 255, 255, 0.08);
+      --green: #10b981;
+      --green-bright: #22c55e;
+      --green-dim: rgba(16, 185, 129, 0.14);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --nav-height: 64px;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+      background: #020409;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%; max-width: 480px; min-height: 100vh;
+      background: linear-gradient(180deg, var(--bg-navy) 0%, var(--bg-black) 100%);
+      position: relative; padding-bottom: calc(var(--nav-height) + 18px);
+      border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+    }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(6, 11, 22, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border); padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand-logo {
+      width: 32px; height: 32px; border-radius: 8px; overflow: hidden;
+      background: linear-gradient(135deg, var(--green), #047857);
+      display: grid; place-items: center; font-weight: 900; font-size: 16px; color: #02120b;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.35); flex-shrink: 0;
+    }
+    .brand-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .brand-text { font-weight: 800; letter-spacing: 0.8px; font-size: 16px; }
+    .brand-text span { color: var(--green-bright); }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+
+    .pill-btn {
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main);
+      padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: 0.2s;
+    }
+    .pill-btn.active { background: var(--green-dim); border-color: var(--green); color: var(--green-bright); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); }
+    .pill-btn.active .dot { background: var(--green-bright); box-shadow: 0 0 8px var(--green-bright); }
+
+    .content { padding: 14px; }
+    .screen { display: none; animation: fadeIn 0.2s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .saver-banner {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.16), rgba(13, 23, 42, 0.9));
+      border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 12px;
+      padding: 9px 12px; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; font-size: 12px; gap: 8px;
+    }
+    .saver-banner strong { color: var(--green-bright); }
+
+    .search-box {
+      width: 100%; background: var(--bg-card); border: 1px solid rgba(16, 185, 129, 0.28);
+      color: var(--text-main); padding: 11px 14px; border-radius: 12px;
+      font-size: 13px; margin-bottom: 12px; outline: none;
+    }
+    .search-box:focus { border-color: var(--green-bright); box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.18); }
+
+    .hero {
+      position: relative; border-radius: 18px; overflow: hidden;
+      border: 1px solid var(--border); background: var(--bg-card); margin-bottom: 20px;
+    }
+    .hero-art { height: 210px; position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; }
+    .hero-art::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(3, 6, 12, 0.15) 0%, rgba(3, 6, 12, 0.96) 92%);
+    }
+    .hero-svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .hero-info { position: relative; z-index: 2; }
+
+    .badge {
+      display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.7px; padding: 3px 8px; border-radius: 999px;
+      background: var(--green-dim); color: var(--green-bright); border: 1px solid rgba(16, 185, 129, 0.4); margin-bottom: 6px;
+    }
+    .hero-title { font-size: 21px; font-weight: 800; margin-bottom: 4px; }
+    .hero-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn-primary {
+      background: var(--green); color: #03150e; border: none; padding: 9px 15px; border-radius: 10px;
+      font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08); color: var(--text-main); border: 1px solid var(--border);
+      padding: 9px 13px; border-radius: 10px; font-weight: 600; font-size: 13px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin: 18px 0 10px; }
+    .section-title { font-size: 15px; font-weight: 700; letter-spacing: 0.2px; }
+    .section-sub { font-size: 11px; color: var(--green-bright); cursor: pointer; }
+
+    .h-scroll { display: flex; gap: 11px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+    .h-scroll::-webkit-scrollbar { display: none; }
+
+    .movie-card {
+      flex: 0 0 132px; background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden; cursor: pointer; transition: transform 0.15s ease;
+    }
+    .movie-card:active { transform: scale(0.97); }
+
+    .poster { height: 150px; position: relative; display: flex; align-items: flex-end; padding: 8px; overflow: hidden; }
+    .poster-tag {
+      position: relative; z-index: 2; font-size: 9px; font-weight: 700;
+      background: rgba(3, 6, 12, 0.8); color: var(--green-bright); padding: 2px 6px;
+      border-radius: 6px; border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .card-body { padding: 8px 9px 10px; }
+    .card-title { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 3px; }
+    .card-meta { font-size: 10px; color: var(--text-muted); }
+    .progress-track { height: 3px; background: rgba(255, 255, 255, 0.12); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--green-bright); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; }
+    .grid-2 .movie-card { flex: unset; width: 100%; }
+
+    .chips { display: flex; gap: 7px; overflow-x: auto; margin-bottom: 10px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto; padding: 6px 12px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border); cursor: pointer;
+    }
+    .chip.active { background: var(--green); color: #03150e; border-color: var(--green); }
+
+    .panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 13px; margin-bottom: 12px; }
+    .ep-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .ep-row:last-child { border-bottom: none; }
+    .ep-title { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+    .ep-desc { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+    .field-label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 5px; font-weight: 600; }
+
+    select.input, input.input, textarea.input {
+      width: 100%; background: var(--bg-elevated); border: 1px solid var(--border);
+      color: var(--text-main); padding: 10px; border-radius: 10px; font-size: 13px;
+      margin-bottom: 10px; outline: none; font-family: inherit;
+    }
+
+    .studio-output {
+      background: #040914; border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 12px;
+      padding: 13px; font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; color: #e2e8f0; margin-top: 10px;
+    }
+
+    .setting-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+    .setting-row:last-child { border-bottom: none; }
+
+    .switch {
+      width: 44px; height: 24px; background: #1e293b; border-radius: 999px;
+      position: relative; cursor: pointer; transition: 0.2s; flex-shrink: 0; border: none;
+    }
+    .switch::after { content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #fff; top: 3px; left: 3px; transition: 0.2s; }
+    .switch.on { background: var(--green); }
+    .switch.on::after { left: 23px; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; width: 100%; max-width: 480px; height: var(--nav-height);
+      background: rgba(5, 10, 20, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); z-index: 40;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; font-size: 10px; font-weight: 600; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--green-bright); }
+    .nav-icon { font-size: 17px; line-height: 1; }
+
+    .modal {
+      position: fixed; inset: 0; background: rgba(2, 5, 11, 0.94);
+      z-index: 60; display: none; justify-content: center; align-items: flex-start; overflow-y: auto; padding: 12px;
+    }
+    .modal.open { display: flex; }
+    .modal-box { width: 100%; max-width: 460px; background: var(--bg-navy); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; margin-top: 10px; }
+
+    .video-wrap { position: relative; background: #000; aspect-ratio: 16 / 9; }
+    video { width: 100%; height: 100%; display: block; }
+
+    .sub-overlay { position: absolute; left: 10px; right: 10px; bottom: 42px; text-align: center; pointer-events: none; z-index: 15; }
+    .sub-pill {
+      display: inline-block; background: rgba(3, 6, 12, 0.86); color: #ffffff;
+      border: 1px solid rgba(16, 185, 129, 0.45); padding: 5px 11px; border-radius: 8px;
+      font-size: 13px; font-weight: 700; line-height: 1.4; text-shadow: 0 1px 2px #000; max-width: 96%;
+    }
+
+    .data-gate {
+      position: absolute; inset: 0; background: rgba(3, 6, 12, 0.94); z-index: 20;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px; gap: 8px;
+    }
+
+    .toast {
+      position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; border: 1px solid var(--green); color: #f8fafc;
+      padding: 9px 15px; border-radius: 999px; font-size: 12px; z-index: 80;
+      display: none; box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+    }
+
+    .creator-foot { text-align: center; font-size: 11px; color: var(--text-muted); padding: 18px 0 8px; border-top: 1px solid var(--border); margin-top: 18px; }
+    .creator-foot strong { color: var(--green-bright); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div id="topBrandLogo" class="brand-logo">T</div>
+        <div class="brand-text">TERGUM<span>FLIX</span></div>
+      </div>
+      <div class="top-actions">
+        <button id="btnLowNet" class="pill-btn active" title="Toggle Low Internet Mode">
+          <span class="dot"></span>
+          <span id="lblLowNet">Data Saver</span>
+        </button>
+        <button id="btnLangTop" class="pill-btn">🌐 <span id="lblLangCode">AM</span></button>
+        <button id="btnDownloadsTop" class="pill-btn">⬇ <span id="lblDlCount">0</span></button>
+      </div>
+    </header>
+
+    <main class="content">
+      <div id="saverBanner" class="saver-banner">
+        <div>
+          <strong id="i18nSaverTitle">Low Internet Mode Active</strong><br />
+          <span id="i18nSaverSub" style="color:#cbd5e1;font-size:11px;">No autoplay · Vector posters (0 KB) · <span id="lblQualityTop">360p</span> stream</span>
+        </div>
+        <button id="btnOpenOfflineFromBanner" class="pill-btn">Offline</button>
+      </div>
+
+      <!-- 1. HOME SCREEN -->
+      <section id="screen-home" class="screen active">
+        <input id="homeSearch" class="search-box" type="search" placeholder="🔍 ፊልም እና ተከታታይ ድራማ ይፈልጉ..." />
+
+        <div id="homeSearchResults" style="display:none;margin-bottom:14px;">
+          <div class="section-head" style="margin-top:4px;">
+            <h2 class="section-title" data-i18n="searchResults">Search Results</h2>
+            <span id="btnClearHomeSearch" class="section-sub">Clear ✕</span>
+          </div>
+          <div id="homeSearchGrid" class="grid-2"></div>
+        </div>
+
+        <div id="homeDefaultFeed">
+          <div id="heroContainer"></div>
+          <div id="continueSection" style="display:none;">
+            <div class="section-head"><h2 class="section-title" data-i18n="continueWatching">Continue Watching</h2></div>
+            <div id="continueRow" class="h-scroll"></div>
+          </div>
+          <div class="section-head">
+            <h2 class="section-title" data-i18n="trending">Trending Now</h2>
+            <span class="section-sub" data-go="movies" data-i18n="seeAll">See all</span>
+          </div>
+          <div id="trendingRow" class="h-scroll"></div>
+          <div class="section-head">
+            <h2 class="section-title" data-i18n="recentlyAdded">Recently Added</h2>
+            <span class="section-sub" data-go="movies" data-i18n="seeAll">See all</span>
+          </div>
+          <div id="recentRow" class="h-scroll"></div>
+        </div>
+      </section>
+
+      <!-- 2. MOVIES SCREEN -->
+      <section id="screen-movies" class="screen">
+        <input id="movieSearch" class="search-box" type="search" placeholder="🔍 Search Ethiopian & international movies..." />
+        <div id="movieOriginChips" class="chips">
+          <button class="chip active" data-origin="all">All</button>
+          <button class="chip" data-origin="ethiopian">Ethiopian Curated</button>
+          <button class="chip" data-origin="international">International (CC)</button>
+        </div>
+        <div id="movieGenreChips" class="chips">
+          <button class="chip active" data-genre="all">All Genres</button>
+          <button class="chip" data-genre="Sci-Fi">Sci-Fi</button>
+          <button class="chip" data-genre="Fantasy">Fantasy</button>
+          <button class="chip" data-genre="Animation">Animation</button>
+          <button class="chip" data-genre="Action">Action</button>
+        </div>
+        <div id="moviesGrid" class="grid-2"></div>
+      </section>
+
+      <!-- 3. TV SERIES SCREEN -->
+      <section id="screen-series" class="screen">
+        <div class="section-head" style="margin-top:0;"><h2 class="section-title" data-i18n="tvSeries">TV Series</h2></div>
+        <div id="seriesList"></div>
+      </section>
+
+      <!-- 4. AI MOVIE STUDIO SCREEN -->
+      <section id="screen-studio" class="screen">
+        <div class="panel">
+          <span class="badge">AI Movie Studio</span>
+          <h2 class="section-title" style="margin-bottom:6px;">Create Original Cinema</h2>
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
+            Works offline on slow connections. Generate movie ideas, stories, scripts, characters & concepts.
+          </p>
+          <label class="field-label">Studio Tool</label>
+          <select id="studioMode" class="input">
+            <option value="idea">Generate Original Movie Idea</option>
+            <option value="script">Create Story & Script Scene</option>
+            <option value="character">Generate Characters</option>
+            <option value="concept">Create Movie Concept & Pitch</option>
+          </select>
+          <label class="field-label">Genre & Setting</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <select id="studioGenre" class="input">
+              <option>Sci-Fi</option><option>Drama</option><option>Historical Epic</option><option>Mystery Thriller</option><option>Comedy</option>
+            </select>
+            <select id="studioSetting" class="input">
+              <option>Addis Ababa</option><option>Lalibela Highlands</option><option>Rift Valley</option><option>Axum & Tigray</option><option>Harar & Somali Plains</option><option>Afar Depression</option>
+            </select>
+          </div>
+          <label class="field-label">Custom Prompt / Hero Name (Optional)</label>
+          <input id="studioPrompt" class="input" type="text" placeholder="e.g., Selamawit, a solar engineer..." />
+          <div class="btn-row">
+            <button id="btnGenerateStudio" class="btn-primary" style="flex:1;justify-content:center;">✨ Generate</button>
+            <button id="btnSaveStudio" class="btn-secondary">💾 Save</button>
+          </div>
+          <div id="studioOutput" class="studio-output" style="display:none;"></div>
+        </div>
+        <div class="section-head"><h3 class="section-title">Saved Studio Projects</h3></div>
+        <div id="studioSavedList"></div>
+      </section>
+
+      <!-- 5. DOWNLOADS SCREEN -->
+      <section id="screen-downloads" class="screen">
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h2 class="section-title" data-i18n="downloads">Offline Downloads</h2>
+            <span id="storageBadge" class="badge">0 MB used</span>
+          </div>
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">Download Creative Commons movies for zero-data offline playback.</p>
+          <button id="btnClearDownloads" class="btn-secondary" style="width:100%;justify-content:center;color:#fca5a5;">🗑 Clear Offline Storage</button>
+        </div>
+        <div id="downloadsList"></div>
+      </section>
+
+      <!-- 6. USER PROFILE SCREEN -->
+      <section id="screen-profile" class="screen">
+        <div class="panel" style="display:flex;align-items:center;gap:12px;">
+          <div id="profileBrandLogo" class="brand-logo" style="width:48px;height:48px;font-size:20px;border-radius:14px;">E</div>
+          <div style="flex:1;">
+            <div id="profileNameDisplay" style="font-size:16px;font-weight:800;">Ermiyas Getachew</div>
+            <div style="font-size:12px;color:var(--green-bright);">Tergumflix Member · Low-Data Optimized</div>
+          </div>
+          <button id="btnGoDownloads" class="pill-btn">⬇ Downloads</button>
+        </div>
+
+        <div class="panel">
+          <h3 class="section-title" style="margin-bottom:8px;" data-i18n="languageSettings">Languages & Subtitles</h3>
+          <select id="profileLangSelect" class="input" style="margin-bottom:4px;">
+            <option value="am">Amharic (አማርኛ)</option>
+            <option value="om">Afaan Oromo (Afaan Oromoo)</option>
+            <option value="so">Somali (Soomaali)</option>
+            <option value="aa">Afar (Qafar af)</option>
+            <option value="ti">Tigrinya (ትግርኛ)</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+
+        <div class="panel">
+          <h3 class="section-title" style="margin-bottom:6px;">Logo, Low Internet & Account</h3>
+
+          <!-- CUSTOM LOGO PICKER -->
+          <div class="setting-row">
+            <div style="flex:1;">
+              <div style="font-size:13px;font-weight:600;">App Logo / የራስዎ ሎጎ</div>
+              <div style="font-size:11px;color:var(--text-muted);">ከስልክዎ ጋለሪ የራስዎን ሎጎ ይምረጡ</div>
+            </div>
+            <input id="inputLogoFile" type="file" accept="image/*" style="display:none;" />
+            <button id="btnPickLogo" class="btn-primary" style="padding:7px 11px;font-size:12px;">🖼 Upload</button>
+            <button id="btnResetLogo" class="btn-secondary" style="padding:7px 10px;font-size:12px;">Reset</button>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-size:13px;font-weight:600;">Low Internet Mode (Data Saver)</div>
+              <div style="font-size:11px;color:var(--text-muted);">No autoplay, compressed SVG posters</div>
+            </div>
+            <button id="switchLowNet" class="switch on"></button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div style="font-size:13px;font-weight:600;">Streaming Resolution</div>
+              <div style="font-size:11px;color:var(--text-muted);">Lower quality saves up to 75% mobile data</div>
+            </div>
+            <select id="qualitySelect" class="input" style="width:auto;margin:0;padding:6px 10px;">
+              <option value="240p">240p (Ultra Saver)</option>
+              <option value="360p" selected>360p (Balanced)</option>
+              <option value="720p">720p (HD)</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div style="flex:1;">
+              <div style="font-size:13px;font-weight:600;">Display Name</div>
+              <input id="inputAccountName" class="input" style="margin:6px 0 0;" type="text" value="Ermiyas Getachew" />
+            </div>
+            <button id="btnSaveName" class="btn-primary" style="margin-top:18px;">Save</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 class="section-title" style="margin-bottom:8px;" data-i18n="favorites">Favorites</h3>
+          <div id="favoritesList" style="font-size:12px;color:var(--text-muted);"></div>
+        </div>
+
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 class="section-title" data-i18n="watchHistory">Watch History</h3>
+            <button id="btnClearHistory" class="pill-btn">Clear</button>
+          </div>
+          <div id="historyList" style="font-size:12px;color:var(--text-muted);"></div>
+        </div>
+      </section>
+
+      <footer class="creator-foot">
+        TERGUMFLIX · Created by <strong>Ermiyas Getachew</strong><br />
+        <span style="font-size:10px;">All sample streams use legally licensed Creative Commons (CC BY) content.</span>
+      </footer>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="home"><span class="nav-icon">⌂</span><span data-i18n="navHome">Home</span></button>
+      <button class="nav-btn" data-tab="movies"><span class="nav-icon">🎬</span><span data-i18n="navMovies">Movies</span></button>
+      <button class="nav-btn" data-tab="series"><span class="nav-icon">📺</span><span data-i18n="navSeries">Series</span></button>
+      <button class="nav-btn" data-tab="studio"><span class="nav-icon">✦</span><span data-i18n="navStudio">AI Studio</span></button>
+      <button class="nav-btn" data-tab="profile"><span class="nav-icon">◉</span><span data-i18n="navProfile">Profile</span></button>
+    </nav>
+  </div>
+
+  <!-- VIDEO PLAYER MODAL -->
+  <div id="playerModal" class="modal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--border);gap:6px;">
+        <div style="flex:1;min-width:0;">
+          <div id="playerTitle" style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Title</div>
+          <div id="playerLicense" style="font-size:10px;color:var(--green-bright);">CC BY Licensed</div>
+        </div>
+        <button id="btnFullscreen" class="pill-btn">⛶ Full</button>
+        <button id="btnClosePlayer" class="pill-btn">✕ Close</button>
+      </div>
+
+      <div id="videoWrap" class="video-wrap">
+        <video id="videoEl" controls playsinline preload="none" crossorigin="anonymous"></video>
+        <div id="customSubOverlay" class="sub-overlay" style="display:none;">
+          <span id="customSubText" class="sub-pill"></span>
+        </div>
+        <div id="dataGate" class="data-gate">
+          <span class="badge">Data Saver Protection</span>
+          <div style="font-size:13px;font-weight:700;">Autoplay Disabled to Save Data</div>
+          <div id="gateSizeInfo" style="font-size:11px;color:var(--text-muted);">Estimated stream: ~2.4 MB (360p)</div>
+          <button id="btnConfirmPlay" class="btn-primary">▶ Load & Play Video</button>
+        </div>
+      </div>
+
+      <div style="padding:13px;">
+        <div style="font-size:11px;color:var(--green-bright);font-weight:700;margin-bottom:6px;">
+          Subtitles / ትርጉም ይምረጡ:
+        </div>
+        <div id="subLangChips" class="chips">
+          <button class="chip active" data-sub="am">አማርኛ</button>
+          <button class="chip" data-sub="om">Afaan Oromo</button>
+          <button class="chip" data-sub="so">Soomaali</button>
+          <button class="chip" data-sub="aa">Qafar (Afar)</button>
+          <button class="chip" data-sub="ti">ትግርኛ</button>
+          <button class="chip" data-sub="en">English</button>
+          <button class="chip" data-sub="off">Off</button>
+        </div>
+
+        <p id="playerDesc" style="font-size:12px;color:#cbd5e1;line-height:1.45;margin-bottom:10px;"></p>
+
+        <div class="btn-row">
+          <button id="btnToggleFav" class="btn-secondary" style="flex:1;justify-content:center;">♡ Favorite</button>
+          <button id="btnDownloadMovie" class="btn-primary" style="flex:1;justify-content:center;">⬇ Download Offline</button>
+        </div>
+        <div id="dlProgressText" style="font-size:11px;color:var(--green-bright);margin-top:8px;display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const I18N = {
+      en: { navHome: "Home", navMovies: "Movies", navSeries: "Series", navStudio: "AI Studio", navProfile: "Profile", continueWatching: "Continue Watching", trending: "Trending Now", recentlyAdded: "Recently Added", seeAll: "See all", tvSeries: "TV Series", downloads: "Offline Downloads", languageSettings: "Languages & Subtitles", favorites: "Favorites", watchHistory: "Watch History", watchNow: "Watch Now", dataSaver: "Data Saver", searchResults: "Search Results", searchPh: "🔍 Search movies & series..." },
+      am: { navHome: "መነሻ", navMovies: "ፊልሞች", navSeries: "ተከታታይ", navStudio: "AI ስቱዲዮ", navProfile: "መገለጫ", continueWatching: "መመልከት ይቀጥሉ", trending: "ታዋቂ ፊልሞች", recentlyAdded: "በቅርቡ የታከሉ", seeAll: "ሁሉንም", tvSeries: "ተከታታይ ድራማዎች", downloads: "የወረዱ", languageSettings: "ቋንቋ እና ትርጉም", favorites: "ተወዳጆች", watchHistory: "የእይታ ታሪክ", watchNow: "አሁን ይመልከቱ", dataSaver: "ዝቅተኛ ዳታ", searchResults: "የፍለጋ ውጤቶች", searchPh: "🔍 ፊልም እና ተከታታይ ድራማ ይፈልጉ..." },
+      om: { navHome: "Mana", navMovies: "Fiilmii", navSeries: "Walitti Fufaa", navStudio: "AI Istuudiyoo", navProfile: "Piroofaayilii", continueWatching: "Itti Fufii Daawwadhu", trending: "Beekamoo", recentlyAdded: "Dhihoo Kan Dabalame", seeAll: "Hunda", tvSeries: "Walitti Fufaa TV", downloads: "Buufaman", languageSettings: "Afaan & Barreeffama", favorites: "Jaallatamoo", watchHistory: "Seenaa Daawwannaa", watchNow: "Amma Daawwadhu", dataSaver: "Daataa Qusachuu", searchResults: "Bu'aa Barbaachaa", searchPh: "🔍 Fiilmii fi walitti fufaa barbaadi..." },
+      ti: { navHome: "መበገሲ", navMovies: "ፊልምታት", navSeries: "ተኸታታሊ", navStudio: "AI ስቱድዮ", navProfile: "መግለጺ", continueWatching: "ምርኣይ ቀጽል", trending: "ህቡባት", recentlyAdded: "ኣብ ቀረባ ዝተወሰኹ", seeAll: "ኩሉ", tvSeries: "ተኸታታሊ ፊልምታት", downloads: "ዝወረዱ", languageSettings: "ቋንቋን ትርጉምን", favorites: "ፍቱዋት", watchHistory: "ታሪኽ ምርኣይ", watchNow: "ሕጂ ርአ", dataSaver: "ውሑድ ዳታ", searchResults: "ውጽኢት ድለያ", searchPh: "🔍 ፊልምን ተኸታታልን ድለ..." },
+      so: { navHome: "Bogga Hore", navMovies: "Filimada", navSeries: "Taxanaha", navStudio: "AI Istuudiyo", navProfile: "Xogtaada", continueWatching: "Sii Wad Daawashada", trending: "Caanka ah", recentlyAdded: "Dhawaan Lagu Daray", seeAll: "Dhammaan", tvSeries: "Taxanaha TV", downloads: "Soo Dejinta", languageSettings: "Luqadda & Qoraalka", favorites: "La Jecel Yahay", watchHistory: "Taariikhda", watchNow: "Hadda Daawo", dataSaver: "Kaydinta Xogta", searchResults: "Natiijooyinka", searchPh: "🔍 Raadi filimada & taxanaha..." },
+      aa: { navHome: "Qaffo", navMovies: "Filmitte", navSeries: "Kataysa", navStudio: "AI Istuudiyo", navProfile: "Profaayil", continueWatching: "Ubuluk Sug", trending: "Qaxma", recentlyAdded: "Qusba Osso", seeAll: "Inkih", tvSeries: "TV Kataysa", downloads: "Oobisne", languageSettings: "Afa Kee Kutbe", favorites: "Kacanu", watchHistory: "Ubul Taariik", watchNow: "Away Ubul", dataSaver: "Dagoo Daata", searchResults: "Gorrisih Xaloot", searchPh: "🔍 Filmitte kee kataysa gorris..." }
+    };
+
+    const SUBTITLE_PACKS = {
+      intro: {
+        am: "🎬 TERGUMFLIX — የአማርኛ ትርጉም ተከፍቷል",
+        om: "🎬 TERGUMFLIX — Barreeffamni Afaan Oromoo banameera",
+        so: "🎬 TERGUMFLIX — Qoraalka Af-Soomaaliga waa furan yahay",
+        aa: "🎬 TERGUMFLIX — Qafar afih kutbe fakkiime",
+        ti: "🎬 TERGUMFLIX — ትግርኛ ትርጉም ተኸፊቱ ኣሎ",
+        en: "🎬 TERGUMFLIX — English Subtitles Active"
+      },
+      scenes: [
+        { am: "ወደ አድማሱ ተመልከት — ምልክቱ እየጠነከረ ነው።", om: "Gara daangaa samii ilaali — mallattoon jabaachaa jira.", so: "Eeg cirka fog — calaamaddu way sii xoogaysanaysaa.", aa: "Qaran afal ubul — astaa maqarrootak geytimta.", ti: "ናብ ኣድማስ ጠምት — እቲ ምልክት ይሕይል ኣሎ።", en: "Look at the horizon — the signal is growing stronger." },
+        { am: "ጨለማው ከመግባቱ በፊት ከተማዋን መጠበቅ አለብን።", om: "Dukkani osoo hin seenin magaalattii eeguu qabna.", so: "Waa inaan magaalada ilaalinaa ka hor inta uusan habeenku dhicin.", aa: "Bari culam kah abinal magaalá dacrisnam faxximta.", ti: "ጸልማት ከይኣተወ ነታ ከተማ ክንሕልዋ ኣለና።", en: "We must protect the city before nightfall." },
+        { am: "አንድ ላይ ከሆንን ረጅሙም ጉዞ ቀላል ይሆናል።", om: "Tokkummaadhaan imala dheeraa illee ni xumurra.", so: "Haddii aan wadajirno, xitaa safarka ugu dheer wuu suurtogalaa.", aa: "Inkiimiyyah, xeeri gexxo inkih xiqimta.", ti: "ብሓባር እንተኾይንና ነዊሕ ጉዕዞ እውን ይከኣል እዩ።", en: "Together, even the longest journey becomes possible." },
+        { am: "ንቁ ሁን! ከሸለቆው አንድ ሰው እየመጣ ነው።", om: "Of eeggadhu! Namni tokko sulula keessaa dhufaa jira.", so: "Feejignow! Qof baa dooxada ka soo socda.", aa: "Dacayri! Inki num daqaarak amaatah yan.", ti: "ንቑሕ ኩን! ካብቲ ስንጭሮ ሰብ ይመጽእ ኣሎ።", en: "Stay alert! Someone is approaching from the valley." },
+        { am: "በጨለማ ጊዜ ተስፋ ከሁሉም በላይ ያበራል።", om: "Yeroo dukkanaa keessatti abdiin caalaatti ifa.", so: "Waqtiga ugu madow, rajadu aad bay u iftiintaa.", aa: "Dite uddur, qaago inkih taysih ifta.", ti: "ኣብ ጸልማት እዋን ተስፋ ካብ ኩሉ ንላዕሊ ይበርህ።", en: "Hope shines brightest in the darkest hour." }
+      ]
+    };
+
+    const MOVIES = [
+      { id: "m1", title: "Tears of Steel (Addis Sci-Fi Dub)", origin: "ethiopian", genre: "Sci-Fi", year: 2026, duration: "12m", sizeMB: 2.4, license: "Blender Foundation · CC BY 3.0", color1: "#064e3b", color2: "#0f172a", featured: true, trending: true, recent: true, desc: "Sample Ethiopian-subtitled sci-fi showcase powered by Blender Open Movie 'Tears of Steel' (CC BY 3.0).", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4", hdUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4" },
+      { id: "m2", title: "Sintel: Highland Quest", origin: "ethiopian", genre: "Fantasy", year: 2025, duration: "14m", sizeMB: 18, license: "Blender Foundation · CC BY 3.0", color1: "#14532d", color2: "#020617", trending: true, recent: false, desc: "A lone traveler journeys across misty highlands in search of a lost companion.", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4", hdUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4" },
+      { id: "m3", title: "Big Buck Bunny", origin: "international", genre: "Animation", year: 2024, duration: "10m", sizeMB: 15, license: "Blender Institute · CC BY 3.0", color1: "#065f46", color2: "#091224", trending: true, recent: true, desc: "A giant gentle rabbit defends the forest in this open-source animated classic.", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4", hdUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" },
+      { id: "m4", title: "Elephants Dream", origin: "international", genre: "Sci-Fi", year: 2024, duration: "11m", sizeMB: 16, license: "Orange Open Movie · CC BY 2.5", color1: "#1e293b", color2: "#030712", trending: false, recent: true, desc: "Two explorers navigate an infinite mechanical world where reality bends to imagination.", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4", hdUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4" },
+      { id: "m5", title: "Rift Valley Velocity (Sample)", origin: "ethiopian", genre: "Action", year: 2026, duration: "1m", sizeMB: 2.1, license: "Public Sample Stream", color1: "#047857", color2: "#0b1120", trending: true, recent: true, desc: "Ultra-lightweight action reel designed for testing 2G/3G streaming performance.", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4", hdUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4" }
+    ];
+
+    const SERIES = [
+      {
+        id: "s1", title: "Addis Horizon (Sample Series)", genre: "Sci-Fi · Multilingual",
+        seasons: {
+          1: [
+            { id: "s1e1", title: "Ep 1: Signal from Entoto", duration: "1m", sizeMB: 2.4, desc: "A young radio technician intercepts an encrypted signal above Addis Ababa.", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" },
+            { id: "s1e2", title: "Ep 2: The Steel Gate", duration: "12m", sizeMB: 16, desc: "The team decodes the coordinates leading to an ancient underground archive.", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4" }
+          ],
+          2: [
+            { id: "s1e3", title: "Ep 1: Beyond the Rift", duration: "14m", sizeMB: 18, desc: "New allies emerge across the Rift Valley as the signal expands.", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4" }
+          ]
+        }
+      }
+    ];
+
+    const DEFAULT_STATE = { name: "Ermiyas Getachew", customLogo: "", lang: "am", subLang: "am", lowInternet: true, quality: "360p", favorites: ["m1"], history: [], downloads: [], studioSaved: [] };
+    let state = Object.assign({}, DEFAULT_STATE, JSON.parse(localStorage.getItem("tergumflix_v1") || "{}"));
+    let movieFilter = { origin: "all", genre: "all", query: "" };
+    let activeMedia = null;
+    let activeSeasonMap = { s1: "1" };
+
+    function saveState() { localStorage.setItem("tergumflix_v1", JSON.stringify(state)); }
+    function showToast(msg) {
+      const t = document.getElementById("toast"); t.textContent = msg; t.style.display = "block";
+      clearTimeout(window.__toastTimer); window.__toastTimer = setTimeout(() => { t.style.display = "none"; }, 2400);
+    }
+
+    function makePosterSVG(item) {
+      return `<svg class="hero-svg" viewBox="0 0 300 200" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g-${item.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${item.color1 || '#064e3b'}" /><stop offset="100%" stop-color="${item.color2 || '#091224'}" /></linearGradient></defs><rect width="300" height="200" fill="url(#g-${item.id})" /><circle cx="245" cy="42" r="55" fill="#10b981" fill-opacity="0.16" /><circle cx="40" cy="170" r="70" fill="#22c55e" fill-opacity="0.08" /><path d="M135 72 L180 100 L135 128 Z" fill="#ffffff" fill-opacity="0.22" /></svg>`;
+    }
+
+    function renderBrandLogos() {
+      const topEl = document.getElementById("topBrandLogo");
+      const profEl = document.getElementById("profileBrandLogo");
+      if (state.customLogo) {
+        topEl.innerHTML = `<img src="${state.customLogo}" alt="Logo" />`;
+        topEl.style.background = "transparent";
+        profEl.innerHTML = `<img src="${state.customLogo}" alt="Logo" />`;
+        profEl.style.background = "transparent";
+      } else {
+        topEl.textContent = "T";
+        topEl.style.background = "";
+        profEl.textContent = (state.name || "E").charAt(0).toUpperCase();
+        profEl.style.background = "";
+      }
+    }
+
+    function applyLanguage() {
+      const dict = I18N[state.lang] || I18N.en;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById("homeSearch").placeholder = dict.searchPh || "🔍 Search...";
+      document.getElementById("lblLangCode").textContent = state.lang.toUpperCase();
+      document.getElementById("profileLangSelect").value = state.lang;
+      document.getElementById("lblLowNet").textContent = state.lowInternet ? dict.dataSaver : "Standard";
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById("screen-" + tab).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderTopControls() {
+      document.getElementById("btnLowNet").classList.toggle("active", state.lowInternet);
+      document.getElementById("switchLowNet").classList.toggle("on", state.lowInternet);
+      document.getElementById("saverBanner").style.display = state.lowInternet ? "flex" : "none";
+      document.getElementById("lblQualityTop").textContent = state.quality;
+      document.getElementById("qualitySelect").value = state.quality;
+      document.getElementById("lblDlCount").textContent = state.downloads.length;
+      document.getElementById("profileNameDisplay").textContent = state.name;
+      document.getElementById("inputAccountName").value = state.name;
+      renderBrandLogos();
+      applyLanguage();
+    }
+
+    function createMovieCard(m, progressPct = null) {
+      const card = document.createElement("div"); card.className = "movie-card";
+      card.innerHTML = `<div class="poster">${makePosterSVG(m)}<span class="poster-tag">${m.genre} · ${m.sizeMB}MB</span></div><div class="card-body"><div class="card-title">${m.title}</div><div class="card-meta">${m.year || 'Series'} · ${m.duration}</div>${progressPct !== null ? `<div class="progress-track"><div class="progress-fill" style="width:${progressPct}%"></div></div>` : ""}</div>`;
+      card.addEventListener("click", () => openPlayer(m));
+      return card;
+    }
+
+    function renderHomeSearch(query) {
+      const q = query.trim().toLowerCase();
+      const resBox = document.getElementById("homeSearchResults"), feedBox = document.getElementById("homeDefaultFeed"), grid = document.getElementById("homeSearchGrid");
+      if (!q) { resBox.style.display = "none"; feedBox.style.display = "block"; return; }
+      resBox.style.display = "block"; feedBox.style.display = "none"; grid.innerHTML = "";
+      const movieHits = MOVIES.filter(m => m.title.toLowerCase().includes(q) || m.genre.toLowerCase().includes(q) || m.origin.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q));
+      const episodeHits = [];
+      SERIES.forEach(s => Object.values(s.seasons).flat().forEach(ep => {
+        if (s.title.toLowerCase().includes(q) || ep.title.toLowerCase().includes(q) || ep.desc.toLowerCase().includes(q)) {
+          episodeHits.push({ id: ep.id, title: `${s.title}: ${ep.title}`, genre: "Series", duration: ep.duration, sizeMB: ep.sizeMB, desc: ep.desc, url: ep.url, hdUrl: ep.url, license: "CC BY Sample Series", color1: "#064e3b", color2: "#030712" });
+        }
+      }));
+      const allHits = [...movieHits, ...episodeHits];
+      if (!allHits.length) { grid.innerHTML = `<div style="grid-column:1/-1;color:var(--text-muted);font-size:13px;padding:12px 0;">ምንም ውጤት አልተገኘም / No results found for "${query}".</div>`; return; }
+      allHits.forEach(item => grid.appendChild(createMovieCard(item)));
+    }
+
+    function renderHome() {
+      const heroMovie = MOVIES.find(m => m.featured) || MOVIES[0], dict = I18N[state.lang] || I18N.en;
+      document.getElementById("heroContainer").innerHTML = `<div class="hero"><div class="hero-art">${makePosterSVG(heroMovie)}<div class="hero-info"><span class="badge">Featured · ${heroMovie.sizeMB} MB</span><div class="hero-title">${heroMovie.title}</div><div class="hero-meta">${heroMovie.genre} · ${heroMovie.duration} · ${heroMovie.license}</div><div class="btn-row"><button id="btnHeroPlay" class="btn-primary">▶ ${dict.watchNow}</button><button id="btnHeroDl" class="btn-secondary">⬇ Offline</button></div></div></div></div>`;
+      document.getElementById("btnHeroPlay").onclick = () => openPlayer(heroMovie);
+      document.getElementById("btnHeroDl").onclick = () => downloadMedia(heroMovie);
+
+      const contSec = document.getElementById("continueSection"), contRow = document.getElementById("continueRow"); contRow.innerHTML = "";
+      if (state.history.length > 0) {
+        contSec.style.display = "block";
+        state.history.slice(0, 6).forEach(h => { const item = MOVIES.find(m => m.id === h.id); if (item) contRow.appendChild(createMovieCard(item, h.progress || 25)); });
+      } else { contSec.style.display = "none"; }
+
+      const trRow = document.getElementById("trendingRow"); trRow.innerHTML = "";
+      MOVIES.filter(m => m.trending).forEach(m => trRow.appendChild(createMovieCard(m)));
+      const rcRow = document.getElementById("recentRow"); rcRow.innerHTML = "";
+      MOVIES.filter(m => m.recent).forEach(m => rcRow.appendChild(createMovieCard(m)));
+    }
+
+    function renderMovies() {
+      const grid = document.getElementById("moviesGrid"); grid.innerHTML = "";
+      const q = movieFilter.query.trim().toLowerCase();
+      const filtered = MOVIES.filter(m => (movieFilter.origin === "all" || m.origin === movieFilter.origin) && (movieFilter.genre === "all" || m.genre === movieFilter.genre) && (!q || m.title.toLowerCase().includes(q) || m.genre.toLowerCase().includes(q)));
+      if (!filtered.length) { grid.innerHTML = `<div style="grid-column:1/-1;color:var(--text-muted);font-size:13px;padding:18px 0;">No movies match your filter.</div>`; return; }
+      filtered.forEach(m => grid.appendChild(createMovieCard(m)));
+    }
+
+    function renderSeries() {
+      const box = document.getElementById("seriesList"); box.innerHTML = "";
+      SERIES.forEach(s => {
+        const activeS = activeSeasonMap[s.id] || "1", episodes = s.seasons[activeS] || [];
+        const panel = document.createElement("div"); panel.className = "panel";
+        panel.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div><div style="font-size:15px;font-weight:800;">${s.title}</div><div style="font-size:11px;color:var(--green-bright);">${s.genre}</div></div><select class="input season-sel" style="width:auto;margin:0;padding:5px 9px;">${Object.keys(s.seasons).map(k => `<option value="${k}" ${k === activeS ? "selected" : ""}>Season ${k}</option>`).join("")}</select></div><div class="ep-list"></div>`;
+        panel.querySelector(".season-sel").onchange = (e) => { activeSeasonMap[s.id] = e.target.value; renderSeries(); };
+        const epList = panel.querySelector(".ep-list");
+        episodes.forEach(ep => {
+          const row = document.createElement("div"); row.className = "ep-row";
+          row.innerHTML = `<div style="flex:1;"><div class="ep-title">${ep.title}</div><div class="ep-desc">${ep.desc}</div><div style="font-size:10px;color:var(--green-bright);margin-top:3px;">${ep.duration} · ~${ep.sizeMB} MB</div></div><button class="btn-primary" style="padding:7px 11px;font-size:12px;">▶</button>`;
+          row.querySelector("button").onclick = () => openPlayer({ id: ep.id, title: `${s.title} — ${ep.title}`, desc: ep.desc, url: ep.url, hdUrl: ep.url, sizeMB: ep.sizeMB, license: "CC BY Sample Episode" });
+          epList.appendChild(row);
+        });
+        box.appendChild(panel);
+      });
+    }
+
+    function updateSubtitleOverlay(currentTime) {
+      const box = document.getElementById("customSubOverlay"), txt = document.getElementById("customSubText"), lang = state.subLang || "am";
+      if (lang === "off" || !activeMedia) { box.style.display = "none"; return; }
+      let line = "";
+      if (currentTime < 3.5) { line = SUBTITLE_PACKS.intro[lang] || SUBTITLE_PACKS.intro.en; }
+      else {
+        const idx = Math.floor((currentTime - 3.5) / 3.5) % SUBTITLE_PACKS.scenes.length;
+        line = SUBTITLE_PACKS.scenes[idx][lang] || SUBTITLE_PACKS.scenes[idx].en;
+      }
+      txt.textContent = line; box.style.display = "block";
+    }
+
+    function updateSubChipUI() {
+      document.querySelectorAll("#subLangChips .chip").forEach(c => c.classList.toggle("active", c.dataset.sub === (state.subLang || "am")));
+    }
+
+    async function openPlayer(item) {
+      activeMedia = item;
+      const modal = document.getElementById("playerModal"), video = document.getElementById("videoEl"), gate = document.getElementById("dataGate");
+      document.getElementById("playerTitle").textContent = item.title;
+      document.getElementById("playerLicense").textContent = item.license;
+      document.getElementById("playerDesc").textContent = item.desc;
+      document.getElementById("dlProgressText").style.display = "none";
+      document.getElementById("btnToggleFav").textContent = state.favorites.includes(item.id) ? "♥ Favorited" : "♡ Favorite";
+      if (!state.subLang) state.subLang = state.lang || "am";
+      updateSubChipUI();
+
+      let playbackUrl = (state.lowInternet || state.quality !== "720p") ? item.url : (item.hdUrl || item.url);
+      let isCached = false;
+      if ("caches" in window) {
+        try {
+          const cache = await caches.open("tergumflix-offline-v1");
+          const match = await cache.match(playbackUrl);
+          if (match) { playbackUrl = URL.createObjectURL(await match.blob()); isCached = true; }
+        } catch (e) {}
+      }
+      video.pause(); video.removeAttribute("src"); video.load();
+      document.getElementById("customSubOverlay").style.display = "none";
+      video.ontimeupdate = () => updateSubtitleOverlay(video.currentTime);
+
+      const startStream = () => { gate.style.display = "none"; video.src = playbackUrl; updateSubtitleOverlay(0); video.play().catch(() => {}); logHistory(item, 15); };
+      if (state.lowInternet && !isCached) {
+        gate.style.display = "flex";
+        document.getElementById("gateSizeInfo").textContent = `Estimated stream: ~${item.sizeMB} MB (${state.quality})`;
+        document.getElementById("btnConfirmPlay").onclick = startStream;
+      } else { startStream(); }
+      modal.classList.add("open");
+    }
+
+    function logHistory(item, progressPct) {
+      state.history = state.history.filter(h => h.id !== item.id);
+      state.history.unshift({ id: item.id, title: item.title, progress: progressPct, date: new Date().toLocaleDateString() });
+      if (state.history.length > 20) state.history.pop();
+      saveState(); renderHome(); renderProfileLists();
+    }
+
+    async function downloadMedia(item) {
+      const progEl = document.getElementById("dlProgressText");
+      if (progEl) { progEl.style.display = "block"; progEl.textContent = `Downloading ${item.title} (~${item.sizeMB} MB)...`; }
+      showToast(`Caching ${item.title}...`);
+      let cachedReal = false;
+      if ("caches" in window) {
+        try {
+          const cache = await caches.open("tergumflix-offline-v1");
+          const resp = await fetch(item.url, { mode: "cors" });
+          if (resp.ok) { await cache.put(item.url, resp); cachedReal = true; }
+        } catch (err) { cachedReal = false; }
+      }
+      if (!state.downloads.some(d => d.id === item.id)) {
+        state.downloads.unshift({ id: item.id, title: item.title, sizeMB: item.sizeMB, url: item.url, cachedReal, date: new Date().toLocaleDateString() });
+        saveState();
+      }
+      renderTopControls(); renderDownloads();
+      if (progEl) progEl.textContent = cachedReal ? "✓ Saved offline!" : "✓ Added to offline queue.";
+      showToast("Saved to Offline Downloads");
+    }
+
+    function renderDownloads() {
+      const list = document.getElementById("downloadsList"); list.innerHTML = "";
+      const totalMB = state.downloads.reduce((sum, d) => sum + Number(d.sizeMB || 0), 0).toFixed(1);
+      document.getElementById("storageBadge").textContent = `${totalMB} MB used`;
+      if (!state.downloads.length) { list.innerHTML = `<div class="panel" style="color:var(--text-muted);font-size:12px;">No offline downloads yet.</div>`; return; }
+      state.downloads.forEach(d => {
+        const card = document.createElement("div"); card.className = "panel";
+        card.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:10px;";
+        card.innerHTML = `<div><div style="font-size:13px;font-weight:700;">${d.title}</div><div style="font-size:11px;color:var(--green-bright);">${d.sizeMB} MB · ${d.date}</div></div><div style="display:flex;gap:6px;"><button class="btn-primary play-dl" style="padding:7px 10px;font-size:12px;">▶</button><button class="btn-secondary del-dl" style="padding:7px 10px;font-size:12px;">✕</button></div>`;
+        card.querySelector(".play-dl").onclick = () => openPlayer(MOVIES.find(x => x.id === d.id) || { id: d.id, title: d.title, url: d.url, sizeMB: d.sizeMB, desc: "Offline item.", license: "CC BY" });
+        card.querySelector(".del-dl").onclick = async () => {
+          if ("caches" in window) { try { const c = await caches.open("tergumflix-offline-v1"); await c.delete(d.url); } catch (e) {} }
+          state.downloads = state.downloads.filter(x => x.id !== d.id);
+          saveState(); renderTopControls(); renderDownloads(); showToast("Removed");
+        };
+        list.appendChild(card);
+      });
+    }
+
+    function generateStudioContent() {
+      const mode = document.getElementById("studioMode").value, genre = document.getElementById("studioGenre").value, setting = document.getElementById("studioSetting").value, hero = document.getElementById("studioPrompt").value.trim() || "Dawit & Tigist";
+      const templates = {
+        idea: `🎬 ORIGINAL MOVIE IDEA\nTitle: Echoes of ${setting}\nGenre: ${genre}\nLogline: In ${setting}, ${hero} discovers a hidden transmission connecting ancient Ethiopian heritage with a modern crisis.`,
+        script: `📜 SAMPLE SCRIPT SCENE\nINT. RADIO ROOM - ${setting.toUpperCase()} - NIGHT\n\n${hero.toUpperCase()} adjusts a solar-powered receiver.\n"Do you hear that frequency? It's a map."`,
+        character: `👤 CHARACTER PROFILE\nName: ${hero}\nOrigin: ${setting}\nRole: Lead Protagonist (${genre})\nStrength: Resourceful builder with limited tools.`,
+        concept: `🚀 MOVIE CONCEPT\nProject: "The Green Signal" (${genre})\nSetting: ${setting}\nSubtitles: Amharic, Afaan Oromo, Somali, Afar, Tigrinya & English`
+      };
+      const out = document.getElementById("studioOutput"); out.textContent = templates[mode]; out.style.display = "block";
+    }
+
+    function renderStudioSaved() {
+      const box = document.getElementById("studioSavedList"); box.innerHTML = "";
+      if (!state.studioSaved.length) { box.innerHTML = `<div class="panel" style="font-size:12px;color:var(--text-muted);">No saved studio projects yet.</div>`; return; }
+      state.studioSaved.forEach((txt, idx) => {
+        const p = document.createElement("div"); p.className = "panel";
+        p.innerHTML = `<div style="font-size:12px;white-space:pre-wrap;line-height:1.45;margin-bottom:8px;">${txt}</div><button class="btn-secondary del-st" style="padding:5px 10px;font-size:11px;">Delete</button>`;
+        p.querySelector(".del-st").onclick = () => { state.studioSaved.splice(idx, 1); saveState(); renderStudioSaved(); };
+        box.appendChild(p);
+      });
+    }
+
+    function renderProfileLists() {
+      const favBox = document.getElementById("favoritesList");
+      favBox.innerHTML = state.favorites.length ? state.favorites.map(id => { const m = MOVIES.find(x => x.id === id); return m ? `<div style="padding:5px 0;color:#f8fafc;">♥ ${m.title}</div>` : ""; }).join("") : "No favorites yet.";
+      const histBox = document.getElementById("historyList");
+      histBox.innerHTML = state.history.length ? state.history.slice(0, 8).map(h => `<div style="padding:5px 0;display:flex;justify-content:space-between;color:#f8fafc;"><span>▶ ${h.title}</span><span style="color:var(--text-muted);">${h.date}</span></div>`).join("") : "No watch history yet.";
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+    document.querySelectorAll("[data-go]").forEach(el => el.addEventListener("click", () => switchTab(el.dataset.go)));
+
+    function toggleLowInternet() { state.lowInternet = !state.lowInternet; saveState(); renderTopControls(); showToast(state.lowInternet ? "Low Internet Mode ON" : "Standard Mode ON"); }
+    document.getElementById("btnLowNet").onclick = toggleLowInternet;
+    document.getElementById("switchLowNet").onclick = toggleLowInternet;
+
+    document.getElementById("btnLangTop").onclick = () => {
+      const langs = ["am", "om", "so", "aa", "ti", "en"];
+      state.lang = langs[(langs.indexOf(state.lang) + 1) % langs.length]; state.subLang = state.lang;
+      saveState(); renderTopControls(); renderHome(); showToast("Language: " + state.lang.toUpperCase());
+    };
+    document.getElementById("profileLangSelect").onchange = (e) => { state.lang = e.target.value; state.subLang = state.lang; saveState(); renderTopControls(); renderHome(); };
+
+    // CUSTOM GALLERY LOGO PICKER
+    document.getElementById("btnPickLogo").onclick = () => document.getElementById("inputLogoFile").click();
+    document.getElementById("inputLogoFile").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = 128; canvas.height = 128;
+          const ctx = canvas.getContext("2d");
+          const scale = Math.min(128 / img.width, 128 / img.height);
+          const w = img.width * scale, h = img.height * scale;
+          ctx.drawImage(img, (128 - w) / 2, (128 - h) / 2, w, h);
+          state.customLogo = canvas.toDataURL("image/png");
+          saveState();
+          renderTopControls();
+          showToast("ሎጎዎ በተሳካ ሁኔታ ገብቷል!");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+    document.getElementById("btnResetLogo").onclick = () => {
+      state.customLogo = "";
+      saveState();
+      renderTopControls();
+      showToast("Logo reset to T");
+    };
+
+    document.getElementById("homeSearch").addEventListener("input", (e) => renderHomeSearch(e.target.value));
+    document.getElementById("btnClearHomeSearch").onclick = () => { document.getElementById("homeSearch").value = ""; renderHomeSearch(""); };
+
+    document.getElementById("subLangChips").addEventListener("click", (e) => {
+      const sub = e.target.dataset.sub; if (!sub) return;
+      state.subLang = sub; saveState(); updateSubChipUI();
+      updateSubtitleOverlay(document.getElementById("videoEl").currentTime);
+      showToast(sub === "off" ? "Subtitles Off" : "Subtitle: " + e.target.textContent);
+    });
+
+    document.getElementById("btnFullscreen").onclick = () => {
+      const wrap = document.getElementById("videoWrap");
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (wrap.requestFullscreen) wrap.requestFullscreen();
+      else if (wrap.webkitRequestFullscreen) wrap.webkitRequestFullscreen();
+    };
+
+    document.getElementById("qualitySelect").onchange = (e) => { state.quality = e.target.value; saveState(); renderTopControls(); };
+    document.getElementById("btnSaveName").onclick = () => { const v = document.getElementById("inputAccountName").value.trim(); if (v) { state.name = v; saveState(); renderTopControls(); showToast("Saved"); } };
+    document.getElementById("btnDownloadsTop").onclick = () => switchTab("downloads");
+    document.getElementById("btnGoDownloads").onclick = () => switchTab("downloads");
+    document.getElementById("btnOpenOfflineFromBanner").onclick = () => switchTab("downloads");
+
+    document.getElementById("btnClearDownloads").onclick = async () => { if ("caches" in window) await caches.delete("tergumflix-offline-v1"); state.downloads = []; saveState(); renderTopControls(); renderDownloads(); showToast("Cleared"); };
+    document.getElementById("btnClearHistory").onclick = () => { state.history = []; saveState(); renderHome(); renderProfileLists(); showToast("Cleared"); };
+
+    document.getElementById("movieSearch").addEventListener("input", (e) => { movieFilter.query = e.target.value; renderMovies(); });
+    document.getElementById("movieOriginChips").addEventListener("click", (e) => {
+      if (!e.target.dataset.origin) return;
+      document.querySelectorAll("#movieOriginChips .chip").forEach(c => c.classList.remove("active"));
+      e.target.classList.add("active"); movieFilter.origin = e.target.dataset.origin; renderMovies();
+    });
+    document.getElementById("movieGenreChips").addEventListener("click", (e) => {
+      if (!e.target.dataset.genre) return;
+      document.querySelectorAll("#movieGenreChips .chip").forEach(c => c.classList.remove("active"));
+      e.target.classList.add("active"); movieFilter.genre = e.target.dataset.genre; renderMovies();
+    });
+
+    document.getElementById("btnGenerateStudio").onclick = generateStudioContent;
+    document.getElementById("btnSaveStudio").onclick = () => { if (!document.getElementById("studioOutput").textContent) generateStudioContent(); state.studioSaved.unshift(document.getElementById("studioOutput").textContent); saveState(); renderStudioSaved(); showToast("Saved"); };
+
+    document.getElementById("btnClosePlayer").onclick = () => {
+      const video = document.getElementById("videoEl");
+      if (activeMedia && video.duration > 0) logHistory(activeMedia, Math.min(100, Math.max(10, Math.round((video.currentTime / video.duration) * 100))));
+      video.pause(); video.removeAttribute("src"); document.getElementById("playerModal").classList.remove("open");
+    };
+
+    document.getElementById("btnToggleFav").onclick = () => {
+      if (!activeMedia) return;
+      const idx = state.favorites.indexOf(activeMedia.id);
+      if (idx >= 0) { state.favorites.splice(idx, 1); document.getElementById("btnToggleFav").textContent = "♡ Favorite"; }
+      else { state.favorites.push(activeMedia.id); document.getElementById("btnToggleFav").textContent = "♥ Favorited"; }
+      saveState(); renderProfileLists();
+    };
+    document.getElementById("btnDownloadMovie").onclick = () => { if (activeMedia) downloadMedia(activeMedia); };
+
+    renderTopControls(); renderHome(); renderMovies(); renderSeries(); renderStudioSaved(); renderDownloads(); renderProfileLists();
+  </script>
+</body>
+</html>
